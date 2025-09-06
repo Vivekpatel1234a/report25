@@ -32,8 +32,8 @@
       <!-- Step 2: Camera -->
       <div id="cameraStep" class="mb-4 hidden text-center">
         <label class="block text-gray-700 font-semibold mb-2">Capture Photo</label>
-        <video id="camera" class="mx-auto rounded-md shadow-md mb-2" autoplay playsinline></video>
-        <canvas id="snapshot" class="mx-auto rounded-md shadow-md mb-2" style="display:none;"></canvas>
+        <video id="camera" class="w-full max-w-md mx-auto rounded-md shadow-md mb-2" autoplay playsinline></video>
+        <canvas id="snapshot" class="w-full max-w-md mx-auto rounded-md shadow-md mb-2" style="display:none;"></canvas>
         <div class="flex justify-center gap-2 mb-2">
           <button id="switchCameraBtn" class="bg-gray-500 text-white px-4 py-2 rounded-lg">Switch Camera</button>
           <button id="captureBtn" class="bg-yellow-500 text-white px-4 py-2 rounded-lg">
@@ -45,7 +45,7 @@
       <!-- Step 3: Location -->
       <div id="locationStep" class="mb-4 hidden">
         <label class="block text-gray-700 font-semibold mb-2">Current Location</label>
-        <p id="locationText" class="text-gray-600">Fetching location...</p>
+        <p id="locationText" class="text-gray-700">Fetching location...</p>
       </div>
 
       <!-- Warning -->
@@ -61,7 +61,7 @@
       </div>
 
       <!-- Status -->
-      <div id="statusMessage" class="hidden mt-4 text-center font-semibold"></div>
+      <div id="statusMessage" class="hidden mt-4 text-center font-semibold text-green-600"></div>
 
     </div>
   </div>
@@ -108,15 +108,12 @@ async function startCamera(){
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: useFrontCamera ? 'user' : 'environment' }, audio: false });
     video.srcObject = stream;
     video.style.display = 'block';
-    video.style.maxWidth = '400px';
     canvas.style.display = 'none';
-    canvas.style.maxWidth = '400px';
     captureBtn.style.display = 'inline-block';
     switchBtn.style.display = 'inline-block';
   }catch(err){
     console.error(err);
     statusMessage.innerText = "Camera access required. Please allow permissions.";
-    statusMessage.style.color = "red";
     statusMessage.classList.remove('hidden');
   }
 }
@@ -150,11 +147,9 @@ captureBtn.addEventListener('click', () => {
       const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
       const data = await res.json();
       locationText.innerText = `${data.display_name} (Lat: ${lat.toFixed(5)}, Lng: ${lng.toFixed(5)})`;
-      locationText.style.color = "green";
       submitStep.classList.remove('hidden');
     }, ()=>{
       locationText.innerText = "Unable to detect location.";
-      locationText.style.color = "red";
       submitStep.classList.remove('hidden');
     });
   }
@@ -165,7 +160,6 @@ submitBtn.addEventListener('click', async () => {
   if(!photoTaken || !problemTypeSelect.value) return;
 
   statusMessage.innerText = "Uploading your report...";
-  statusMessage.style.color = "blue";
   statusMessage.classList.remove('hidden');
 
   // Send photo + problem type + coords to backend
@@ -186,14 +180,12 @@ submitBtn.addEventListener('click', async () => {
     cameraStep.classList.add('hidden');
     locationStep.classList.add('hidden');
     submitStep.classList.add('hidden');
-    statusMessage.innerText = "✅ Thank you for reporting! You have successfully submitted your report.";
-    statusMessage.style.color = "green";
+    statusMessage.innerText = "Thank you for reporting! You have successfully submitted your report.";
     reportSubmitted = true;
 
   }catch(err){
     console.error(err);
     statusMessage.innerText = "Failed to submit report. Try again.";
-    statusMessage.style.color = "red";
   }
 });
 
